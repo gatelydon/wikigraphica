@@ -1,6 +1,6 @@
 # Deployment
 
-GitHub `main` is the source of truth for Wikigraphica application code.
+GitHub `gatelydon/wikigraphica:main` is the production source of truth for Wikigraphica application code. `mbbbackus/wikigraphica` is kept as `upstream` for reference only.
 
 Production runs on the dedicated droplet:
 
