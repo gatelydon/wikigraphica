@@ -35,6 +35,7 @@
         background: var(--bg);
         color: var(--fg);
         min-height: 100vh;
+        overflow-x: hidden;
       }
       .topbar {
         display: flex;
@@ -314,25 +315,48 @@
         height: calc(100vh - 220px);
         min-height: 520px;
         max-height: 880px;
-        background: white;
-        border: var(--bw) solid var(--border);
-        border-radius: 12px;
+        background: #fffdf8;
+        border: 1px solid #e7decd;
+        border-radius: 8px;
         overflow: hidden;
       }
       #tab-graph svg { width: 100%; height: 100%; display: block; }
+      #tab-graph svg text {
+        font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+        fill: #2f2a22;
+        paint-order: stroke;
+        stroke: #fffdf8;
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      #tab-graph .category-label { pointer-events: none; }
+      #tab-graph .category-label .cat-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      #tab-graph .category-label .cat-count {
+        font-size: 10px;
+        fill: #8b8170;
+      }
+      #tab-graph .node-label {
+        font-size: 10px;
+        pointer-events: none;
+      }
       #tab-graph .graph-tooltip {
         position: absolute;
         pointer-events: none;
-        background: rgba(20, 20, 20, 0.94);
-        color: white;
-        padding: 6px;
-        border-radius: 8px;
+        background: rgba(255, 253, 248, 0.98);
+        color: #2f2a22;
+        padding: 7px;
+        border: 1px solid #d9ccb8;
+        border-radius: 6px;
         font-size: 12px;
         width: 200px;
         opacity: 0;
         transition: opacity 0.12s ease;
         z-index: 5;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        box-shadow: 0 8px 20px rgba(47,42,34,0.16);
       }
       #tab-graph .graph-tooltip.show { opacity: 1; }
       #tab-graph .graph-tooltip .gt-img {
@@ -342,7 +366,7 @@
         object-fit: cover;
         border-radius: 4px;
         margin-bottom: 6px;
-        background: #2a2a2a;
+        background: #f3eadc;
       }
       #tab-graph .graph-tooltip .gt-text { padding: 0 4px 4px; }
       #tab-graph .graph-tooltip .gt-cat {
@@ -371,8 +395,8 @@
         font-size: 11px;
         color: var(--muted);
         padding: 3px 8px;
-        background: white;
-        border: var(--bw) solid var(--border);
+        background: transparent;
+        border: 1px solid #ded3c0;
         border-radius: 999px;
         cursor: pointer;
         user-select: none;
@@ -388,8 +412,8 @@
       }
       #tab-graph .graph-stats {
         font-size: 12px;
-        color: var(--muted);
-        margin-top: 4px;
+        color: #7b7161;
+        margin-top: 6px;
       }
       #tab-graph .icon-wrap { transition: opacity 0.12s ease; }
       #tab-graph .icon-wrap-inner {
@@ -758,6 +782,107 @@
         border-radius: 8px;
         box-shadow: 0 20px 60px rgba(0,0,0,0.5);
       }
+      @media (max-width: 720px) {
+        :root {
+          --bw: 2px;
+          --shadow: 3px 3px 0 #000;
+          --shadow-sm: 2px 2px 0 #000;
+          --shadow-lg: 4px 4px 0 #000;
+        }
+        .topbar {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 8px;
+          padding: 10px 12px;
+          border-bottom-width: 3px;
+          position: sticky;
+        }
+        .brand {
+          font-size: 18px;
+          line-height: 1.1;
+        }
+        .topbar .tabs {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding: 2px;
+        }
+        .topbar .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+          flex: 0 0 auto;
+          padding: 7px 10px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .tab .badge { margin-left: 4px; padding: 1px 5px; }
+        .topbar form.search {
+          width: 100%;
+          min-width: 0;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 6px;
+        }
+        .topbar form.search input {
+          min-width: 0;
+          width: 100%;
+          font-size: 13px;
+          padding: 9px 10px;
+        }
+        .topbar form.search #submit {
+          font-size: 13px;
+          padding: 9px 10px;
+          white-space: nowrap;
+        }
+        .topbar .results-toolbar {
+          width: 100%;
+        }
+        .topbar .results-toolbar .regen-btn {
+          width: 100%;
+          font-size: 13px;
+          padding: 9px 10px;
+        }
+        .results-toolbar .regen-menu {
+          left: 0;
+          right: 0;
+          min-width: 0;
+          max-width: calc(100vw - 24px);
+        }
+        main {
+          width: 100%;
+          padding: 14px 12px 72px;
+        }
+        .grid {
+          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+          gap: 12px;
+        }
+        .card {
+          border-radius: 9px;
+        }
+        .card .meta { padding: 8px 9px 10px; }
+        .card .title { font-size: 13px; }
+        .card .sub { font-size: 11px; }
+        .card-actions {
+          opacity: 1;
+          top: 6px;
+          right: 6px;
+        }
+        .card-actions .regen-btn {
+          font-size: 11px;
+          padding: 4px 7px;
+          border-width: 2px;
+        }
+        .card-actions .regen-menu {
+          max-width: calc(100vw - 24px);
+          min-width: 180px;
+        }
+        #tab-graph .graph-frame {
+          height: calc(100vh - 245px);
+          min-height: 420px;
+          border-radius: 8px;
+        }
+      }
+
     </style>
   </head>
   <body>
@@ -1592,8 +1717,16 @@
           return;
         }
 
-        const NODE_R = 6;
-        const NODE_R_HOVER = 14;   // small visual bump on hover; preview lives in the tooltip
+        const NODE_R = 4.6;
+        const NODE_R_HOVER = 8.5;   // small visual bump on hover; preview lives in the tooltip
+        const degreeById = new Map();
+        for (const row of nodesRaw) degreeById.set(row.id, 0);
+        for (const l of linksRaw) {
+          degreeById.set(l.source, (degreeById.get(l.source) || 0) + 1);
+          degreeById.set(l.target, (degreeById.get(l.target) || 0) + 1);
+        }
+        const maxDegree = Math.max(1, ...degreeById.values());
+        const radiusForDegree = (id) => NODE_R + Math.sqrt((degreeById.get(id) || 0) / maxDegree) * 3.2;
         const nodes = nodesRaw.map((row) => ({
           id: row.id,
           title: row.wiki_title || row.wiki_url,
@@ -1602,7 +1735,9 @@
           parentCat: parentOf(row.category) || null,
           color: categoryColor(row.category),
           imageUrl: row.image_url || null,
-          r: NODE_R,
+          degree: degreeById.get(row.id) || 0,
+          baseR: radiusForDegree(row.id),
+          r: radiusForDegree(row.id),
         }));
         const links = linksRaw.map((l) => ({ source: l.source, target: l.target }));
 
@@ -1639,73 +1774,44 @@
         const nodeLayer = root.append("g").attr("class", "nodes");
         const iconLayer = root.append("g").attr("class", "icon-overlays");
 
-        // Map background: graph-paper grid + colored territory polygons per parent category
-        const gridSpacing = 60;
-        for (let gx = 0; gx < w; gx += gridSpacing) {
-          mapLayer
-            .append("line")
-            .attr("x1", gx)
-            .attr("y1", 0)
-            .attr("x2", gx)
-            .attr("y2", h)
-            .attr("stroke", "#000")
-            .attr("stroke-opacity", 0.07)
-            .attr("stroke-width", 0.6);
+        // Tufte pass: remove graph-paper grid and colored territories. The data ink is
+        // nodes, links, and direct in-canvas labels; the legend below is only a filter.
+        const parentCountsForLabels = {};
+        for (const n of nodes) {
+          const p = n.parentCat || "uncategorized";
+          parentCountsForLabels[p] = (parentCountsForLabels[p] ?? 0) + 1;
         }
-        for (let gy = 0; gy < h; gy += gridSpacing) {
-          mapLayer
-            .append("line")
-            .attr("x1", 0)
-            .attr("y1", gy)
-            .attr("x2", w)
-            .attr("y2", gy)
-            .attr("stroke", "#000")
-            .attr("stroke-opacity", 0.07)
-            .attr("stroke-width", 0.6);
-        }
-        const territoryGroup = mapLayer.append("g").attr("class", "territories");
-        const territories = territoryGroup
-          .selectAll("path")
+        const categoryLabelLayer = mapLayer.append("g").attr("class", "category-labels");
+        const categoryLabels = categoryLabelLayer
+          .selectAll("g")
           .data(parentCats.filter((c) => c != null))
-          .join("path")
-          .attr("class", "territory")
-          .attr("fill", (c) => CATEGORY_META[c]?.color || UNCATEGORIZED_COLOR)
-          .attr("fill-opacity", 0.13)
-          .attr("stroke", "#000")
-          .attr("stroke-width", 2)
-          .attr("stroke-opacity", 0.35)
-          .attr("stroke-linejoin", "round");
+          .join("g")
+          .attr("class", "category-label")
+          .attr("transform", (c) => `translate(${centers[c ?? "_"].x},${centers[c ?? "_"].y})`);
+        categoryLabels
+          .append("text")
+          .attr("class", "cat-name")
+          .attr("text-anchor", "middle")
+          .attr("dy", -7)
+          .text((c) => CATEGORY_META[c]?.label || c);
+        categoryLabels
+          .append("text")
+          .attr("class", "cat-count")
+          .attr("text-anchor", "middle")
+          .attr("dy", 8)
+          .text((c) => `${parentCountsForLabels[c] || 0} pages`);
 
-        function expandHull(points, padding = 28) {
-          // Compute centroid and push each hull vertex outward by `padding`
-          if (!points || points.length < 3) return null;
-          let cx0 = 0, cy0 = 0;
-          for (const p of points) { cx0 += p[0]; cy0 += p[1]; }
-          cx0 /= points.length; cy0 /= points.length;
-          return points.map(([px, py]) => {
-            const dx = px - cx0, dy = py - cy0;
-            const d = Math.hypot(dx, dy) || 1;
-            return [px + (dx / d) * padding, py + (dy / d) * padding];
-          });
-        }
         function updateTerritories() {
-          territories.attr("d", (parent) => {
-            const pts = nodes
-              .filter((n) => n.parentCat === parent && nodeIsVisible(n))
-              .map((n) => [n.x, n.y]);
-            if (pts.length < 3) return null;
-            const hull = d3.polygonHull(pts);
-            if (!hull) return null;
-            const expanded = expandHull(hull, 32);
-            return "M" + expanded.map((p) => p.join(",")).join("L") + "Z";
-          });
+          categoryLabels.attr("opacity", (c) => graphHidden.has(c) ? 0.18 : 0.78);
         }
 
         const link = linkLayer
           .selectAll("line")
           .data(links)
           .join("line")
-          .attr("stroke-width", 0.8);
+          .attr("stroke", "#b8ad9c")
+          .attr("stroke-opacity", 0.32)
+          .attr("stroke-width", 0.65);
 
         const node = nodeLayer
           .selectAll("circle")
@@ -1713,9 +1819,28 @@
           .join("circle")
           .attr("r", (d) => d.r)
           .attr("fill", (d) => d.color)
-          .attr("stroke", "#000")
-          .attr("stroke-width", 2.5)
+          .attr("fill-opacity", 0.92)
+          .attr("stroke", "#fffdf8")
+          .attr("stroke-width", 1.15)
           .style("cursor", "pointer");
+
+        const labelledIds = new Set(
+          nodes
+            .slice()
+            .sort((a, b) => b.degree - a.degree)
+            .slice(0, Math.min(18, Math.max(6, Math.round(nodes.length * 0.08))))
+            .map((d) => d.id),
+        );
+        const nodeLabel = nodeLayer
+          .selectAll("text.node-label")
+          .data(nodes, (d) => d.id)
+          .join("text")
+          .attr("class", "node-label")
+          .attr("text-anchor", "start")
+          .attr("dx", 7)
+          .attr("dy", 3)
+          .attr("opacity", (d) => labelledIds.has(d.id) ? 0.9 : 0)
+          .text((d) => d.title);
 
         // Only the hovered node ever gets the expanded rectangle.
         let hoveredId = null;
@@ -1737,7 +1862,11 @@
             node.attr("opacity", (n) =>
               !nodeIsVisible(n) ? 0 : ids.has(n.id) ? 0 : 1,
             );
-            link.attr("stroke-opacity", 0.25).attr("stroke", "#94a3b8");
+            link.attr("stroke-opacity", 0.32).attr("stroke", "#b8ad9c");
+            nodeLabel.attr("opacity", (n) =>
+              !nodeIsVisible(n) ? 0 : labelledIds.has(n.id) ? 0.9 : 0,
+            );
+            updateTerritories();
             return;
           }
           const adj = neighbors.get(d.id) || new Set();
@@ -1748,21 +1877,24 @@
               ? 0 // hidden behind expanded rectangle
               : n.id === d.id || adj.has(n.id)
               ? 1
-              : 0.12,
+              : 0.16,
+          );
+          nodeLabel.attr("opacity", (n) =>
+            !nodeIsVisible(n) ? 0 : n.id === d.id || adj.has(n.id) || labelledIds.has(n.id) ? 1 : 0.12,
           );
           link
             .attr("stroke-opacity", (l) =>
-              l.source.id === d.id || l.target.id === d.id ? 0.85 : 0.04,
+              l.source.id === d.id || l.target.id === d.id ? 0.82 : 0.035,
             )
             .attr("stroke", (l) =>
-              l.source.id === d.id || l.target.id === d.id ? d.color : "#94a3b8",
+              l.source.id === d.id || l.target.id === d.id ? d.color : "#c9bfaf",
             );
         }
 
         function bumpRadii() {
           const ids = activeIds();
           nodes.forEach((n) => {
-            n.r = ids.has(n.id) ? NODE_R_HOVER : NODE_R;
+            n.r = ids.has(n.id) ? NODE_R_HOVER : n.baseR;
           });
           node.attr("opacity", (n) => (nodeIsVisible(n) ? 1 : 0));
           graphSimulation.alphaTarget(0.15).restart();
@@ -1824,6 +1956,7 @@
         // Apply current legend filters (filter by PARENT)
         function applyVisibility() {
           node.attr("display", (n) => (graphHidden.has(n.parentCat) ? "none" : null));
+          nodeLabel.attr("display", (n) => (graphHidden.has(n.parentCat) ? "none" : null));
           link.attr("display", (l) =>
             graphHidden.has(l.source.parentCat) || graphHidden.has(l.target.parentCat)
               ? "none"
@@ -1837,17 +1970,17 @@
           .alphaDecay(0.03)
           .force(
             "link",
-            d3.forceLink(links).id((d) => d.id).strength(0.06).distance(35),
+            d3.forceLink(links).id((d) => d.id).strength(0.045).distance(42),
           )
-          .force("charge", d3.forceManyBody().strength(-18))
-          .force("collide", d3.forceCollide().radius((d) => d.r + 3))
+          .force("charge", d3.forceManyBody().strength(-24))
+          .force("collide", d3.forceCollide().radius((d) => d.r + 4))
           .force(
             "x",
-            d3.forceX((d) => centers[d.category ?? "_"]?.x ?? cx).strength(0.07),
+            d3.forceX((d) => centers[d.parentCat ?? "_"]?.x ?? cx).strength(0.06),
           )
           .force(
             "y",
-            d3.forceY((d) => centers[d.category ?? "_"]?.y ?? cy).strength(0.07),
+            d3.forceY((d) => centers[d.parentCat ?? "_"]?.y ?? cy).strength(0.06),
           )
           .on("tick", () => {
             // Clamp node positions inside the SVG so the whole graph stays visible.
@@ -1865,6 +1998,7 @@
               .attr("x2", (d) => d.target.x)
               .attr("y2", (d) => d.target.y);
             node.attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", (d) => d.r);
+            nodeLabel.attr("x", (d) => d.x).attr("y", (d) => d.y);
             iconLayer
               .selectAll(".icon-wrap")
               .attr("x", (d) => d.x - EXPANDED_SIZE / 2)
@@ -1882,7 +2016,7 @@
           const p = n.parentCat || "uncategorized";
           parentCounts[p] = (parentCounts[p] ?? 0) + 1;
         }
-        statsEl.textContent = `${nodes.length} infographics · ${links.length} connections · ${Object.keys(parentCounts).length} categories. Hover any node to preview · drag to reposition.`;
+        statsEl.textContent = `${nodes.length} infographics · ${links.length} connections · ${Object.keys(parentCounts).length} labelled category fields. Direct labels mark the most connected pages; hover for detail · drag to reposition.`;
         legendEl.innerHTML = Object.entries(parentCounts)
           .sort((a, b) => b[1] - a[1])
           .map(([cat, n]) => {

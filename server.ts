@@ -28,9 +28,55 @@ import {
   getCategoryColor,
   getCategoryStyle,
 } from "./categories";
+import { SECTION_STYLE_PROMPT_SPACE, selectSectionInfographicStyle } from "./section-styles";
 
 const PORT = Number(process.env.PORT ?? 3939);
 const IMAGES_DIR = "data/images";
+
+const IMAGE_GENERATION_CONCURRENCY = Number(process.env.IMAGE_GENERATION_CONCURRENCY ?? 3);
+let activeImageGenerations = 0;
+const imageGenerationQueue: Array<() => void> = [];
+
+function startNextImageGeneration() {
+  if (activeImageGenerations >= IMAGE_GENERATION_CONCURRENCY) return;
+  const next = imageGenerationQueue.shift();
+  if (next) next();
+}
+
+async function generateImageQueued(prompt: string, opts: { size?: string }) {
+  await new Promise<void>((resolve) => {
+    const start = () => {
+      activeImageGenerations++;
+      resolve();
+    };
+    if (activeImageGenerations < IMAGE_GENERATION_CONCURRENCY) start();
+    else imageGenerationQueue.push(start);
+  });
+  try {
+    return await generateImage(prompt, opts);
+  } finally {
+    activeImageGenerations--;
+    startNextImageGeneration();
+  }
+}
+
+function parentCategoryKey(categoryKey: string | null): string | null {
+  return categoryKey ? (CATEGORY_BY_KEY[categoryKey]?.parent ?? categoryKey) : null;
+}
+
+function buildPageStyleSystem(style: string | undefined, parentKey: string | null): string {
+  return [
+    style ? `PAGE-WIDE VISUAL STYLE LOCK: ${style}` : "PAGE-WIDE VISUAL STYLE LOCK: Clean modern editorial infographic with a consistent palette, typography system, surface texture, icon language, and rendering medium across the overview, infobox, and all sections.",
+    "Every image in this generated article must feel like part of the same designed series. Sections may vary STRUCTURE only — timeline vs biography vs map vs montage vs chart — while preserving the same overall visual skin as the overview. Do not switch genres between sections (e.g. if the overview is vaporwave, all sections remain vaporwave; if the overview is a Davina-style editorial illustration, all sections remain that same style).",
+    "Allowed wiggle room per section: composition, panel geometry, diagram type, local motifs, density, and callout arrangement. Not allowed: changing the global medium, color world, typography voice, texture family, or art movement.",
+    parentKey === "person"
+      ? "PERSON/FACE RULE: For biography/person pages, the overview may include one primary face/portrait near the beginning/top of the page. Do not repeat the main person's face in every section. Section images should use timelines, documents, maps, objects, works, diagrams, or symbolic motifs instead. Only include another face if that other person is explicitly mentioned in the provided section text, and keep it small/contextual."
+      : "",
+    parentKey === "culture"
+      ? "CULTURAL-REFERENCE RULE: For cultural references, reception, adaptations, or popular-culture sections, prefer montage/collage structures: multiple sourced references, motifs, posters/cards/frames/snippets, and concise labels, all translated into the page-wide style."
+      : "",
+  ].filter(Boolean).join("\n\n");
+}
 
 function jsonError(err: unknown, status = 400) {
   const msg = err instanceof Error ? err.message : String(err);
@@ -52,7 +98,7 @@ async function generateOne(
 ) {
   try {
     const size = meta.size ?? IMAGE_SIZE;
-    const buffer = await generateImage(prompt, { size });
+    const buffer = await generateImageQueued(prompt, { size });
     const imagePath = `${infographicId}.png`;
     await write(join(IMAGES_DIR, imagePath), buffer);
     queries.markDone.run(
@@ -69,10 +115,12 @@ async function generateOne(
       Date.now(),
       infographicId,
     );
+    return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`gen ${infographicId} failed:`, msg);
     queries.markError.run(msg, Date.now(), infographicId);
+    return false;
   }
 }
 
@@ -100,19 +148,22 @@ async function processInBackground(
       });
     }
     const style = getCategoryStyle(categoryKey);
+    const parentKey = parentCategoryKey(categoryKey);
+    const pageStyleSystem = buildPageStyleSystem(style, parentKey);
 
     // 1. Generate the overview infographic (the request the worker is polling).
-    const overviewPrompt = buildPrompt(summary, style);
+    const overviewPrompt = buildPrompt(summary, pageStyleSystem);
     console.log(
       `gen ${infographicId} OVERVIEW category=${categoryKey ?? "default"} title="${summary.title}"`,
     );
-    await generateOne(infographicId, overviewPrompt, {
+    const overviewOk = await generateOne(infographicId, overviewPrompt, {
       lang,
       title: summary.title,
       description: summary.description,
       extract: summary.extract,
       categoryKey,
     });
+    if (!overviewOk) return;
 
     // 2. Fan out: fetch structure, save page + sections, queue per-section gens.
     fanOutSectionsAndInfobox({
@@ -120,7 +171,7 @@ async function processInBackground(
       lang,
       summary,
       categoryKey,
-      style,
+      style: pageStyleSystem,
       batchId: infographicId,
     }).catch((err) =>
       console.warn(`fan-out failed for ${wikiUrl}:`, err),
@@ -141,6 +192,7 @@ async function fanOutSectionsAndInfobox(args: {
   batchId: string;
 }) {
   const { wikiUrl, lang, summary, categoryKey, style, batchId } = args;
+  const parentKey = parentCategoryKey(categoryKey);
   const structure = await fetchPageStructure(lang, summary.title);
   const pageId = wikiUrl;
   queries.upsertWikiPage.run(
@@ -200,6 +252,7 @@ async function fanOutSectionsAndInfobox(args: {
   }
 
   // Section infographics (H2 + H3)
+  const usedSectionStyleKeys = new Set<string>();
   for (const sec of structure.sections) {
     const sectionId = crypto.randomUUID();
     queries.insertWikiSection.run(
@@ -222,16 +275,32 @@ async function fanOutSectionsAndInfobox(args: {
       Date.now(),
       batchId,
     );
+    const sectionStylePick = selectSectionInfographicStyle({
+      pageTitle: summary.title,
+      sectionTitle: sec.title,
+      sectionLevel: sec.level,
+      sectionText: sec.text,
+      sectionIndex: idx,
+      pageCategoryKey: parentKey,
+      usedKeys: usedSectionStyleKeys,
+    });
+    const sectionStyle = [
+      style,
+      `SECTION STRUCTURE (${sectionStylePick.type}/${sectionStylePick.key}/${sectionStylePick.wiggleKey}): ${sectionStylePick.prompt}`,
+      "Important: the phrase above describes the section's information architecture, not a new art style. Translate that structure into the page-wide visual style lock.",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
     const prompt = buildSectionPrompt({
       pageTitle: summary.title,
       pageDescription: summary.description,
       sectionTitle: sec.title,
       sectionLevel: sec.level,
       sectionText: sec.text,
-      style,
+      style: sectionStyle,
     });
     console.log(
-      `gen ${id} SECTION "${sec.title}" (h${sec.level}) page="${summary.title}"`,
+      `gen ${id} SECTION "${sec.title}" (h${sec.level}) page="${summary.title}" style=${sectionStylePick.type}/${sectionStylePick.key}/${sectionStylePick.wiggleKey} promptSpace=${SECTION_STYLE_PROMPT_SPACE}`,
     );
     generateOne(id, prompt, {
       lang,

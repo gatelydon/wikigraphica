@@ -63,11 +63,15 @@ export function buildSectionPrompt(args: {
   sectionText: string;
   style?: string;
 }): string {
-  const { pageTitle, pageDescription, sectionTitle, sectionText, style } = args;
+  const { pageTitle, pageDescription, sectionTitle, sectionLevel, sectionText, style } = args;
+  const hierarchyInstruction = sectionLevel <= 2
+    ? "This is a major article section, so give it a complete self-contained composition with multiple factual callouts."
+    : "This is a narrower subsection, so make the composition focused, specific, and visually different from broad overview pages.";
   return [
     `Create a single-page infographic visualizing the section "${sectionTitle}" of the Wikipedia article "${pageTitle}".`,
     pageDescription ? `Page subject: ${pageDescription}.` : "",
     `Make the section title "${sectionTitle}" the dominant heading of the infographic, not the page title.`,
+    hierarchyInstruction,
     `Use only the following section content as facts. Do not invent additional facts.\n\n${sectionText}`,
     `Style: ${style ?? DEFAULT_STYLE} No logos, watermarks, or fictional sources.`,
   ]
